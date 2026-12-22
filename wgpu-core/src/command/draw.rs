@@ -1,0 +1,26 @@
+//! Validation of indirect draws.
+
+/// The size in bytes of the arguments of one indirect draw.
+pub const DRAW_ARGS_SIZE: u32 = 16;
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum DrawError {
+    /// The offset is not a multiple of 4.
+    UnalignedOffset(u32),
+    /// The arguments go past the end of the buffer.
+    BufferOverrun { end: u32, size: u32 },
+}
+
+/// Check that `count` indirect draws at `offset` fit in a buffer of `size` bytes.
+///
+/// The caller passes the arguments to the driver with no other check.
+pub fn validate_indirect(offset: u32, count: u32, size: u32) -> Result<(), DrawError> {
+    if offset % 4 != 0 {
+        return Err(DrawError::UnalignedOffset(offset));
+    }
+    let end = offset.wrapping_add(count.wrapping_mul(DRAW_ARGS_SIZE));
+    if end > size {
+        return Err(DrawError::BufferOverrun { end, size });
+    }
+    Ok(())
+}
