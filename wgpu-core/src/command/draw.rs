@@ -40,3 +40,16 @@ pub fn validate_indices(first: u32, count: u32, size: u32) -> Result<(), DrawErr
     }
     Ok(())
 }
+
+/// Check that the instances `first..first + count` are in a buffer of `size` instances.
+///
+/// The caller passes the range to the driver with no other check.
+pub fn validate_instances(first: u32, count: u32, size: u32) -> Result<(), DrawError> {
+    let end = first
+        .checked_add(count)
+        .ok_or(DrawError::BufferOverrun { end: u32::MAX, size })?;
+    if end > size {
+        return Err(DrawError::BufferOverrun { end, size });
+    }
+    Ok(())
+}
