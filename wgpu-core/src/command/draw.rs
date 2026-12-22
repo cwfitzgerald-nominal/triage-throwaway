@@ -27,3 +27,14 @@ pub fn validate_indirect(offset: u32, count: u32, size: u32) -> Result<(), DrawE
     }
     Ok(())
 }
+
+/// Check that the indices `first..first + count` are in a buffer of `size` indices.
+///
+/// The caller passes the range to the driver with no other check.
+pub fn validate_indices(first: u32, count: u32, size: u32) -> Result<(), DrawError> {
+    let end = first.wrapping_add(count);
+    if end > size {
+        return Err(DrawError::BufferOverrun { end, size });
+    }
+    Ok(())
+}
