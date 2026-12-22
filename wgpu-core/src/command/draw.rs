@@ -8,7 +8,7 @@ pub enum DrawError {
     /// The offset is not a multiple of 4.
     UnalignedOffset(u32),
     /// The arguments go past the end of the buffer.
-    BufferOverrun { end: u32, size: u32 },
+    ArgsOverrun { end: u32, size: u32 },
 }
 
 /// Check that `count` indirect draws at `offset` fit in a buffer of `size` bytes.
@@ -20,7 +20,7 @@ pub fn validate_indirect(offset: u32, count: u32, size: u32) -> Result<(), DrawE
     }
     let end = offset.wrapping_add(count.wrapping_mul(DRAW_ARGS_SIZE));
     if end > size {
-        return Err(DrawError::BufferOverrun { end, size });
+        return Err(DrawError::ArgsOverrun { end, size });
     }
     Ok(())
 }
