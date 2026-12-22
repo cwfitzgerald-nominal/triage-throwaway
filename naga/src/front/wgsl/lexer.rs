@@ -1,4 +1,4 @@
-//! The WGSL lexer.
+//! The lexer of WGSL source text.
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Token<'a> {
