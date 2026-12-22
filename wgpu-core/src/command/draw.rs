@@ -53,3 +53,14 @@ pub fn validate_instances(first: u32, count: u32, size: u32) -> Result<(), DrawE
     }
     Ok(())
 }
+
+/// Check that the vertices `first..first + count` are in a buffer of `size` vertices.
+///
+/// The caller passes the range to the driver with no other check.
+pub fn validate_vertices(first: u32, count: u32, size: u32) -> Result<(), DrawError> {
+    let end = first.wrapping_add(count);
+    if end > size {
+        return Err(DrawError::BufferOverrun { end, size });
+    }
+    Ok(())
+}
