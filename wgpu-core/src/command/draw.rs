@@ -18,7 +18,9 @@ pub fn validate_indirect(offset: u32, count: u32, size: u32) -> Result<(), DrawE
     if offset % 4 != 0 {
         return Err(DrawError::UnalignedOffset(offset));
     }
-    let end = offset.wrapping_add(count.wrapping_mul(DRAW_ARGS_SIZE));
+    let end = offset
+        .checked_add(count.wrapping_mul(DRAW_ARGS_SIZE))
+        .ok_or(DrawError::BufferOverrun { end: u32::MAX, size })?;
     if end > size {
         return Err(DrawError::BufferOverrun { end, size });
     }
